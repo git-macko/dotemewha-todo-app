@@ -43,22 +43,6 @@ export default function TabLayout() {
             ),
           }}
         />
-        {/* Empty screen for the add button */}
-        <Tabs.Screen
-          name="add"
-          options={{
-            title: 'Add',
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="add-circle" size={size} color={color} />
-            ),
-          }}
-          listeners={{
-            tabPress: (e) => {
-              e.preventDefault();
-              setModalVisible(true);
-            },
-          }}
-        />
         <Tabs.Screen
           name="Errands"
           options={{
@@ -77,6 +61,7 @@ export default function TabLayout() {
             ),
           }}
         />
+        {/* COMPLETELY REMOVE the add tab screen reference */}
       </Tabs>
 
       {/* Custom floating add button */}
@@ -101,9 +86,9 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   floatingAddButtonContainer: {
     position: 'absolute',
-    bottom: 30, // Position above the tab bar
+    bottom: 30,
     left: '50%',
-    marginLeft: -28, // Half of button width to center it
+    marginLeft: -28,
     zIndex: 1000,
   },
   floatingAddButton: {

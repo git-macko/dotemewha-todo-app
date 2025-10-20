@@ -10,6 +10,10 @@ interface TaskItemProps {
 }
 
 const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onEdit, onDelete }) => {
+  // Add null check at the start
+  if (!task) {
+    return null;
+  }
   const swipeThreshold = -120;
   const pan = React.useRef(new Animated.ValueXY()).current;
 

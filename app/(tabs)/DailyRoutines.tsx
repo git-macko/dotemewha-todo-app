@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, FlatList, StyleSheet, Text } from 'react-native';
+import { View, FlatList, StyleSheet, Text, Alert } from 'react-native';
 import SearchFilter from '../../components/SearchFilter';
 import TaskItem from '../../components/TaskItem';
 import EditTaskModal from '../../components/EditTaskModal';
@@ -14,13 +14,23 @@ const DailyRoutinesScreen: React.FC = () => {
   const [editModalVisible, setEditModalVisible] = useState(false);
 
   const dailyTasks = useMemo(() => {
+    // Add null/undefined checks for tasks
+    if (!tasks || !Array.isArray(tasks)) {
+      return [];
+    }
+
     let filteredTasks = tasks
-      .filter(task => task.category === 'daily')
-      .filter(task => 
-        task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        task.description.toLowerCase().includes(searchQuery.toLowerCase())
-      )
+      .filter(task => task && task.category === 'daily') // Add null check for task
       .filter(task => {
+        if (!task) return false; // Skip null tasks
+        return (
+          task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          (task.description && task.description.toLowerCase().includes(searchQuery.toLowerCase()))
+        );
+      })
+      .filter(task => {
+        if (!task) return false; // Skip null tasks
+        
         switch (activeFilter) {
           case 'completed':
             return task.completed;
@@ -36,33 +46,49 @@ const DailyRoutinesScreen: React.FC = () => {
     // Sort by priority: purple -> gold -> grey
     if (activeFilter === 'priority') {
       filteredTasks.sort((a, b) => {
+        if (!a || !b) return 0;
         const priorityOrder = { purple: 3, gold: 2, grey: 1 };
         return priorityOrder[b.priority] - priorityOrder[a.priority];
       });
     } else {
       // Sort by time for other filters
-      filteredTasks.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      filteredTasks.sort((a, b) => {
+        if (!a || !b) return 0;
+        return new Date(a.date).getTime() - new Date(b.date).getTime();
+      });
     }
 
     return filteredTasks;
   }, [tasks, searchQuery, activeFilter]);
 
   const handleEdit = (task: Task) => {
+    if (!task) {
+      console.warn('Attempted to edit null task');
+      return;
+    }
     setEditingTask(task);
     setEditModalVisible(true);
   };
 
-  const handleUpdateTask = (id: string, updates: Partial<Task>) => {
-    updateTask(id, updates);
-    setEditModalVisible(false);
-    setEditingTask(null);
+  const handleUpdateTask = async (id: string, updates: Partial<Task>) => {
+    try {
+      await updateTask(id, updates);
+      setEditModalVisible(false);
+      setEditingTask(null);
+    } catch (error) {
+      Alert.alert('Error', 'Failed to update task');
+    }
   };
 
-  const handleDelete = (id: string) => {
-    deleteTask(id);
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteTask(id);
+    } catch (error) {
+      Alert.alert('Error', 'Failed to delete task');
+    }
   };
 
-  if (dailyTasks.length === 0) {
+  if (!dailyTasks || dailyTasks.length === 0) {
     return (
       <View style={styles.container}>
         <SearchFilter
@@ -94,15 +120,18 @@ const DailyRoutinesScreen: React.FC = () => {
       
       <FlatList
         data={dailyTasks}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <TaskItem 
-            task={item} 
-            onToggle={toggleTask}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
-        )}
+        keyExtractor={(item) => item?.id || Math.random().toString()} // Safe key extractor
+        renderItem={({ item }) => {
+          if (!item) return null; // Skip null items
+          return (
+            <TaskItem 
+              task={item} 
+              onToggle={toggleTask}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+          );
+        }}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       />
@@ -119,8 +148,6 @@ const DailyRoutinesScreen: React.FC = () => {
     </View>
   );
 };
-
-// ... keep the same styles
 
 const styles = StyleSheet.create({
   container: {

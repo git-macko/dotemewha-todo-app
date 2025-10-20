@@ -59,17 +59,18 @@ const EditTaskModal: React.FC<EditTaskModalProps> = ({
   });
   const [showDatePicker, setShowDatePicker] = useState(false);
 
+  // Reset form when task changes or modal opens
   useEffect(() => {
-    if (task) {
+    if (task && visible) {
       setFormData({
-        title: task.title,
-        category: task.category,
-        description: task.description,
-        date: new Date(task.date),
-        priority: task.priority,
+        title: task.title || '',
+        category: task.category || 'daily',
+        description: task.description || '',
+        date: task.date ? new Date(task.date) : new Date(),
+        priority: task.priority || 'grey',
       });
     }
-  }, [task]);
+  }, [task, visible]);
 
   const handleInputChange = <K extends keyof TaskFormData>(
     field: K,
@@ -109,20 +110,8 @@ const EditTaskModal: React.FC<EditTaskModalProps> = ({
         date: formData.date,
         priority: formData.priority,
       });
-      resetForm();
       onClose();
     }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      title: '',
-      category: 'daily',
-      description: '',
-      date: new Date(),
-      priority: 'grey',
-    });
-    setShowDatePicker(false);
   };
 
   const handleDateSelect = (date: Date) => {
@@ -130,20 +119,21 @@ const EditTaskModal: React.FC<EditTaskModalProps> = ({
   };
 
   const handleClose = () => {
-    resetForm();
     onClose();
   };
 
   const formatDateTime = (date: Date): string => {
+    if (!date || isNaN(date.getTime())) {
+      return 'Select time';
+    }
+    
     if (formData.category === 'daily') {
-      // For daily routines, only show time
       return date.toLocaleTimeString('en-US', {
         hour: 'numeric',
         minute: '2-digit',
         hour12: true,
       });
     } else {
-      // For errands, show both date and time
       return date.toLocaleString('en-US', {
         month: 'short',
         day: 'numeric',
@@ -157,7 +147,10 @@ const EditTaskModal: React.FC<EditTaskModalProps> = ({
 
   const isFormValid = formData.title.trim().length > 0;
 
-  if (!task) return null;
+  // Don't render if no task or modal is not visible
+  if (!visible || !task) {
+    return null;
+  }
 
   return (
     <>
@@ -260,7 +253,7 @@ const EditTaskModal: React.FC<EditTaskModalProps> = ({
                 </Text>
                 {formData.category === 'daily' && (
                   <Text style={styles.dateHint}>
-                    {new Date(formData.date).toLocaleDateString('en-US', { 
+                    {formData.date.toLocaleDateString('en-US', { 
                       weekday: 'short', 
                       month: 'short', 
                       day: 'numeric' 
@@ -319,7 +312,6 @@ const EditTaskModal: React.FC<EditTaskModalProps> = ({
         </View>
       </Modal>
 
-      {/* Custom Date Picker Modal */}
       <CustomDatePicker
         visible={showDatePicker}
         onClose={() => setShowDatePicker(false)}
