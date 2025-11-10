@@ -5,6 +5,7 @@ import TaskItem from '../../components/TaskItem';
 import EditTaskModal from '../../components/EditTaskModal';
 import { useTasks } from '../../contexts/TaskContext';
 import { FilterType, Task } from '../../constants/types';
+import { colors } from '@/hooks/ThemeColors';
 
 const ErrandsScreen: React.FC = () => {
   const { tasks, toggleTask, updateTask, deleteTask } = useTasks();
@@ -123,7 +124,7 @@ const ErrandsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.BGColor,
     paddingTop: 60,
   },
   listContent: {
@@ -138,13 +139,13 @@ const styles = StyleSheet.create({
   emptyStateText: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#666',
+    color: colors.text,
     textAlign: 'center',
     marginBottom: 8,
   },
   emptyStateSubtext: {
     fontSize: 14,
-    color: '#999',
+    color: colors.subtext,
     textAlign: 'center',
   },
 });

@@ -1,16 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useState } from 'react';
 import {
-  View,
+  Alert,
+  Modal,
+  ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  Modal,
-  StyleSheet,
-  ScrollView,
-  Platform,
-  Alert,
+  View
 } from 'react-native';
-import { Task, Priority, Category, TaskFormData } from '../constants/types';
+import { Category, Priority, Recurrence, Task, TaskFormData } from '../constants/types';
 import CustomDatePicker from './CustomDatePicker';
 
 interface AddTaskModalProps {
@@ -32,6 +32,14 @@ const CATEGORY_CONFIG = {
   errands: { label: 'Errands', color: '#34C759' },
 } as const;
 
+// Recurrence configuration
+const RECURRENCE_CONFIG = {
+  once: { label: 'Once', icon: 'calendar-outline' },
+  weekly: { label: 'Weekly', icon: 'repeat' },
+  monthly: { label: 'Monthly', icon: 'calendar' },
+  yearly: { label: 'Yearly', icon: 'gift-outline' },
+} as const;
+
 const getPriorityColor = (priority: Priority): string => {
   return PRIORITY_CONFIG[priority].color;
 };
@@ -42,6 +50,10 @@ const getPriorityLabel = (priority: Priority): string => {
 
 const getCategoryLabel = (category: Category): string => {
   return CATEGORY_CONFIG[category].label;
+};
+
+const getRecurrenceLabel = (recurrence: Recurrence): string => {
+  return RECURRENCE_CONFIG[recurrence].label;
 };
 
 const AddTaskModal: React.FC<AddTaskModalProps> = ({
@@ -55,6 +67,7 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({
     description: '',
     date: new Date(),
     priority: 'grey',
+    recurrence: 'once',
   });
   const [showDatePicker, setShowDatePicker] = useState(false);
 
@@ -71,6 +84,7 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({
           ...prev,
           [field]: value,
           date: newDate,
+          recurrence: 'once', // Reset recurrence for daily routines
         };
       }
       
@@ -94,6 +108,7 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({
       description: formData.description.trim(),
       date: formData.date,
       priority: formData.priority,
+      recurrence: formData.recurrence ?? 'once',
       completed: false,
     };
 
@@ -109,6 +124,7 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({
       description: '',
       date: new Date(),
       priority: 'grey',
+      recurrence: 'once',
     });
     setShowDatePicker(false);
   };
@@ -267,6 +283,43 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({
               </TouchableOpacity>
             </View>
 
+            {/* Recurrence Section - Only show for errands */}
+            {formData.category === 'errands' && (
+              <View style={styles.formSection}>
+                <Text style={styles.label}>Repeat</Text>
+                <View style={styles.recurrenceContainer}>
+                  {(Object.keys(RECURRENCE_CONFIG) as Recurrence[]).map((recurrence) => (
+                    <TouchableOpacity
+                      key={recurrence}
+                      style={[
+                        styles.recurrenceButton,
+                        formData.recurrence === recurrence && styles.recurrenceButtonActive,
+                      ]}
+                      onPress={() => handleInputChange('recurrence', recurrence)}
+                    >
+                      <Ionicons 
+                        name={RECURRENCE_CONFIG[recurrence].icon as any} 
+                        size={16} 
+                        color={formData.recurrence === recurrence ? '#007AFF' : '#666'} 
+                      />
+                      <Text style={[
+                        styles.recurrenceText,
+                        formData.recurrence === recurrence && styles.recurrenceTextActive,
+                      ]}>
+                        {getRecurrenceLabel(recurrence)}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <Text style={styles.recurrenceHint}>
+                  {formData.recurrence === 'once' 
+                    ? 'This task will only occur once'
+                    : `This task will repeat ${formData.recurrence?.toLowerCase() ?? ''}`
+                  }
+                </Text>
+              </View>
+            )}
+
             <View style={styles.formSection}>
               <Text style={styles.label}>Priority</Text>
               <View style={styles.priorityContainer}>
@@ -327,8 +380,6 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({
     </>
   );
 };
-
-// ... (keep all the styles the same)
 
 const styles = StyleSheet.create({
   modalContainer: {
@@ -440,6 +491,44 @@ const styles = StyleSheet.create({
     color: '#007AFF',
     marginTop: 4,
     fontWeight: '500',
+  },
+  // Recurrence Styles
+  recurrenceContainer: {
+    flexDirection: 'row',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  recurrenceButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    backgroundColor: '#f8f8f8',
+    gap: 6,
+    minWidth: 80,
+  },
+  recurrenceButtonActive: {
+    backgroundColor: '#e7f3ff',
+    borderColor: '#007AFF',
+  },
+  recurrenceText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#666',
+  },
+  recurrenceTextActive: {
+    color: '#007AFF',
+    fontWeight: '600',
+  },
+  recurrenceHint: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: 8,
+    fontStyle: 'italic',
   },
   priorityContainer: {
     flexDirection: 'row',

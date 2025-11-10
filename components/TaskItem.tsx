@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated, PanResponder } from 'react-native';
-import { Task, Category } from '../constants/types';
+import { Task, Category, Recurrence } from '../constants/types';
+import { colors } from '@/hooks/ThemeColors';
 
 interface TaskItemProps {
   task: Task;
@@ -61,10 +62,10 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onEdit, onDelete })
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'grey': return '#999';
-      case 'gold': return '#FFD700';
-      case 'purple': return '#8A2BE2';
-      default: return '#999';
+      case 'grey': return colors.low_priority;
+      case 'gold': return colors.med_priority;
+      case 'purple': return colors.high_priority;
+      default: return colors.low_priority;
     }
   };
 
@@ -113,6 +114,15 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onEdit, onDelete })
     const dueDate = new Date(taskDate.getFullYear(), taskDate.getMonth(), taskDate.getDate());
     
     return dueDate < today && !task.completed;
+  };
+
+  const getRecurrenceIcon = (recurrence: Recurrence) => {
+    switch (recurrence) {
+      case 'weekly': return '🔄';
+      case 'monthly': return '📅';
+      case 'yearly': return '🎁';
+      default: return '';
+    }
   };
 
   return (
@@ -183,6 +193,12 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onEdit, onDelete })
                 ]}>
                   • {formatDateDisplay(task.date, task.category)}
                 </Text>
+                {/* ADD RECURRENCE INDICATOR */}
+                {task.recurrence && task.recurrence !== 'once' && (
+                  <Text style={styles.recurrenceIndicator}>
+                    {getRecurrenceIcon(task.recurrence)}
+                  </Text>
+                )}
                 {isPastDue(task.date) && (
                   <View style={styles.pastDueBadge}>
                     <Text style={styles.pastDueText}>Past Due</Text>
@@ -205,6 +221,15 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     overflow: 'hidden',
   },
+  taskItem: {
+    borderRadius: 8,
+    backgroundColor: colors.component,
+    shadowColor: '#000000ff',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.5,
+    shadowRadius: 2,
+    elevation: 2,
+  },
   swipeActions: {
     position: 'absolute',
     top: 0,
@@ -220,24 +245,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   editButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.edit,
   },
   deleteButton: {
-    backgroundColor: '#FF3B30',
+    backgroundColor: colors.delete,
   },
   actionText: {
-    color: '#fff',
+    color: colors.opText,
     fontWeight: '600',
     fontSize: 14,
-  },
-  taskItem: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
   },
   taskContent: {
     padding: 16,
@@ -268,11 +284,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     marginBottom: 4,
-    color: '#333',
+    color: colors.text,
   },
   completedTask: {
     textDecorationLine: 'line-through',
-    color: '#999',
+    color: colors.taskDone,
   },
   timeDateContainer: {
     flexDirection: 'row',
@@ -281,26 +297,26 @@ const styles = StyleSheet.create({
   },
   taskTime: {
     fontSize: 12,
-    color: '#666',
+    color: colors.subtext,
   },
   taskDate: {
     fontSize: 12,
-    color: '#666',
+    color: colors.subtext,
     marginLeft: 4,
   },
   todayDate: {
-    color: '#007AFF',
+    color: colors.DailyRoutineProgression,
     fontWeight: '600',
   },
   pastDueDate: {
-    color: '#FF3B30',
+    color: colors.pastDueText,
     fontWeight: '600',
   },
   pastDueBadge: {
-    backgroundColor: '#FF3B30',
+    backgroundColor: colors.pastDueText,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: 5,
     marginLeft: 6,
   },
   pastDueText: {
@@ -308,6 +324,10 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '600',
   },
+  recurrenceIndicator: {
+  fontSize: 12,
+  marginLeft: 4,
+},
 });
 
 export default TaskItem;

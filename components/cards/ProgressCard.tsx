@@ -1,13 +1,14 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { CardProps } from '../../constants/types';
+import { colors } from '@/hooks/ThemeColors';
 
 const ProgressCard: React.FC<CardProps> = ({
   title,
   progression,
   completed,
   total,
-  color = '#007AFF',
+  color = colors.DailyRoutineProgression,
 }) => {
   return (
     <View style={styles.card}>
@@ -32,7 +33,7 @@ const ProgressCard: React.FC<CardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.component,
     padding: 16,
     borderRadius: 12,
     margin: 8,
@@ -43,6 +44,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   title: {
+    color: colors.text,
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 12,
@@ -55,7 +57,7 @@ const styles = StyleSheet.create({
   progressBackground: {
     flex: 1,
     height: 8,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.bar,
     borderRadius: 4,
     marginRight: 12,
     overflow: 'hidden',
@@ -67,11 +69,11 @@ const styles = StyleSheet.create({
   progressText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#666',
+    color: colors.subtext,
   },
   completedText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.subtext,
   },
 });
 

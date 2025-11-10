@@ -1,6 +1,7 @@
 export type Priority = 'grey' | 'gold' | 'purple';
 export type Category = 'daily' | 'errands';
 export type FilterType = 'all' | 'upcoming' | 'completed' | 'priority';
+export type Recurrence = 'once'| 'weekly' | 'monthly' | 'yearly';
 
 export interface Task {
   id: string;
@@ -11,6 +12,8 @@ export interface Task {
   completed: boolean;
   priority: Priority;
   createdAt: Date;
+  recurrence: Recurrence;
+  next_occurrence?: string;
 }
 
 export interface CardProps {
@@ -28,6 +31,7 @@ export interface TaskFormData {
   description: string;
   date: Date;
   priority: Priority;
+  recurrence?: Recurrence;
 }
 
 export interface AddTaskModalProps {

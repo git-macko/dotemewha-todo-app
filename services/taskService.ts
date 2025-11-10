@@ -1,5 +1,5 @@
-import { supabase } from '../lib/supabase'
 import { Task } from '../constants/types'
+import { supabase } from '../lib/supabase'
 
 export const taskService = {
   // GET all tasks
@@ -28,6 +28,7 @@ export const taskService = {
       // Convert Date to string for Supabase
       const taskToInsert = {
         ...task,
+        recurrence: task.recurrence || 'once', // Default to 'once'
         date: task.date instanceof Date ? task.date.toISOString() : task.date,
         created_at: new Date().toISOString(),
       }

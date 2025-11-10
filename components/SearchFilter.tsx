@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, TextInput, StyleSheet, TouchableOpacity, Text } from 'react-native';
 import { FilterType } from '../constants/types';
+import { colors } from '@/hooks/ThemeColors';
 
 interface SearchFilterProps {
   searchQuery: string;
@@ -55,7 +56,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   searchBar: {
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.searchBox,
     padding: 12,
     borderRadius: 8,
     marginBottom: 12,
@@ -72,11 +73,11 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   activeFilterTab: {
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.selectedTab,
   },
   filterText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.text,
   },
   activeFilterText: {
     color: '#fff',

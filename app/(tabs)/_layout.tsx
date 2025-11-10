@@ -4,6 +4,7 @@ import { Ionicons, MaterialIcons, FontAwesome6, FontAwesome } from '@expo/vector
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import AddTaskModal from '../../components/AddTaskModal';
 import { useTasks } from '../../contexts/TaskContext';
+import { colors } from '../../hooks/ThemeColors'
 
 export default function TabLayout() {
   const { addTask } = useTasks();
@@ -14,14 +15,14 @@ export default function TabLayout() {
       <Tabs
         screenOptions={{
           tabBarStyle: {
-            backgroundColor: '#fff',
-            borderTopColor: '#e0e0e0',
-            height: 60,
+            backgroundColor: colors.tabs,
+            borderTopColor: colors.tabs,
+            height: 70,
             paddingBottom: 8,
             paddingTop: 8,
           },
-          tabBarActiveTintColor: '#007AFF',
-          tabBarInactiveTintColor: '#999',
+          tabBarActiveTintColor: colors.selectedTab,
+          tabBarInactiveTintColor: colors.icons,
           headerShown: false,
         }}
       >
@@ -70,7 +71,7 @@ export default function TabLayout() {
           style={styles.floatingAddButton}
           onPress={() => setModalVisible(true)}
         >
-          <Ionicons name="add" size={24} color="#fff" />
+          <Ionicons name="add" size={24} color={colors.tabs} />
         </TouchableOpacity>
       </View>
 
@@ -86,13 +87,13 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   floatingAddButtonContainer: {
     position: 'absolute',
-    bottom: 30,
+    bottom: 50,
     left: '50%',
     marginLeft: -28,
     zIndex: 1000,
   },
   floatingAddButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.icons,
     width: 56,
     height: 56,
     borderRadius: 28,

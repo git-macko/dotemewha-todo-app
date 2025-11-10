@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { colors } from '@/hooks/ThemeColors';
 
 const ProfileScreen: React.FC = () => {
   return (
@@ -17,7 +18,7 @@ const ProfileScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.BGColor,
     padding: 16,
     paddingTop: 60,
   },
@@ -27,7 +28,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   profileInfo: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.component,
     padding: 16,
     borderRadius: 12,
     shadowColor: '#000',
@@ -39,7 +40,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     marginBottom: 12,
-    color: '#333',
+    color: colors.text,
   },
 });
 
